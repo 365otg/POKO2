@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EP-133 K.O. II Tip Sheet (Advanced)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* Dark Gray */
+        }
+        .card {
+            background-color: #1F2937; /* Gray 800 */
+            border: 1px solid #374151; /* Gray 700 */
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(251, 146, 60, 0.1), 0 4px 6px -2px rgba(251, 146, 60, 0.05);
+        }
+        .combo-text {
+            color: #F97316; /* Orange 500 */
+            font-weight: 600;
+        }
+        .copy-btn {
+            background-color: #374151; /* Gray 700 */
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #4B5563; /* Gray 600 */
+        }
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+        .copied-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #10B981; /* Emerald 500 */
+            color: white;
+            padding: 10px 20px;
+            border-radius: 9999px;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .copied-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background-color: #1F2937;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            border: 1px solid #374151;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <div class="container mx-auto px-4 py-8 md:py-12">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold mb-2">EP-133 <span class="text-orange-500">K.O. II</span></h1>
+            <p class="text-lg text-gray-400">The Ultimate Reference Guide</p>
+        </header>
+
+        <div id="tips-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Tip cards will be inserted here by JavaScript -->
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="copied-toast" class="copied-toast">Copied to clipboard!</div>
+
+    <!-- Modal Structure -->
+    <div id="tip-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-between items-start mb-4">
+                <h2 id="modal-title" class="text-2xl font-bold text-white"></h2>
+                <button id="modal-close-btn" class="text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <p id="modal-combo" class="combo-text text-lg mb-4"></p>
+            <div id="modal-details" class="text-gray-300 space-y-3"></div>
+        </div>
+    </div>
+
+    <script>
+        const allTips = [
+            // Getting Started & Workflow
+            { category: 'Workflow', title: 'New Project', combo: 'SHIFT + Group (A-D)', description: 'Creates a new empty project.', details: 'Each project is a song. K.O. II has space for 9 different projects (P1-P9). This action clears the selected group to start fresh.' },
+            { category: 'Workflow', title: 'Change Project', combo: 'SHIFT + MAIN -> +/-', description: 'Switch between your 9 projects.', details: 'Hold SHIFT and press MAIN, then use the +/- buttons to select a project from P1 to P9.' },
+            { category: 'Workflow', title: 'Commit Scene', combo: 'MAIN -> SHIFT + MAIN', description: 'Duplicates the current scene.', details: 'This is a powerful workflow tool. It saves your current arrangement of patterns into a new scene, allowing you to create variations or build up your song structure without losing your progress.' },
+            { category: 'Workflow', title: 'Select Scene', combo: 'MAIN -> +/-', description: 'Navigate through scenes.', details: 'A scene is an arrangement of patterns. Each project can hold up to 99 scenes (S.01-S.99). Use this to build the structure of your song.' },
+            { category: 'Workflow', title: 'Select Pattern', combo: 'Group (A-D) -> +/-', description: 'Choose a pattern within a group.', details: 'Each group can hold 99 patterns. Select the group first, then use +/- to choose the pattern you want to edit or play.' },
+            
+            // Sound & Sampling
+            { category: 'Sound', title: 'Load Sound to Pad', combo: 'SOUND -> Pad -> +/-', description: 'Assign a sample to a pad.', details: 'Enter SOUND mode, press the pad you want to assign a sound to, then use the +/- buttons to scroll through the 999 available sample slots.' },
+            { category: 'Sound', title: 'Sound Edit Mode', combo: 'SHIFT + SOUND', description: 'Access detailed sound parameters.', details: 'This mode lets you edit the selected sound non-destructively for the current project. Use +/- to navigate through Trim, Envelope, Time-stretch, MIDI, and Mute Group settings.' },
+            { category: 'Sound', title: 'Adjust Sample Pitch', combo: 'SOUND -> Pad -> X Knob', description: 'Change the pitch of a sample.', details: 'In SOUND mode, select a pad. The X knob will adjust the pitch up or down.' },
+            { category: 'Sound', title: 'Adjust Sample Level', combo: 'SOUND -> Pad -> Y Knob', description: 'Change the volume of a sample.', details: 'In SOUND mode, select a pad. The Y knob will adjust the sample\'s amplitude.' },
+            { category: 'Sound', title: 'Trim Sample', combo: 'SHIFT + SOUND -> Pad -> X/Y Knobs', description: 'Adjust sample start/end points.', details: 'In Sound Edit mode, navigate to TRIM. The X knob adjusts the start point and the Y knob adjusts the end point.' },
+            { category: 'Sound', title: 'Set Mute Group', combo: 'SHIFT + SOUND -> MUTE -> Pad(s)', description: 'Assign pads to a mute group.', details: 'In Sound Edit mode, navigate to MUTE GROUP. Select a pad, then select other pads to add them to its mute group. When one pad in the group is triggered, the others are silenced. Perfect for open/closed hi-hats.' },
+            { category: 'Sampling', title: 'Enter Sample Mode', combo: 'SAMPLE', description: 'Prepare to record a new sample.', details: 'This arms the sampler. You can choose the input source (Mic/Line) and adjust the input level and threshold.' },
+            { category:- 'Sampling', title: 'Set Sample Input', combo: 'SAMPLE -> +/-', description: 'Choose Stereo, Mono, Left, or Right input.', details: 'After pressing SAMPLE, use the +/- buttons to cycle through ST (Stereo), MO (Mono), L (Left only), or R (Right only) for your recording.' },
+            { category: 'Sampling', title: 'Start Recording', combo: 'SAMPLE -> Pad', description: 'Record a sound to a specific pad.', details: 'Once in sample mode with your levels set, press any of the 12 pads to begin recording. The recording will stop when you release the pad or the memory is full. The new sample is automatically assigned to that pad.' },
+            { category: 'Sampling', title: 'Chop Sample', combo: 'SHIFT + SAMPLE', description: 'Enter the sample chopping menu.', details: 'This allows you to slice a sample. You can choose LIVE CHOP to tap out slices manually, or AUTO CHOP to slice based on transients.' },
+
+            // Recording & Sequencing
+            { category: 'Recording', title: 'Live Record (with count-in)', combo: 'RECORD + PLAY', description: 'Starts recording after a 4-beat count-in.', details: 'Gives you a moment to prepare before you start playing your part.' },
+            { category: 'Recording', title: 'Live Record (no count-in)', combo: 'RECORD', description: 'Starts recording immediately.', details: 'Press RECORD and start playing. The sequencer captures everything in real-time.' },
+            { category: 'Recording', title: 'Set Pattern Length', combo: 'MAIN -> +/-', description: 'Change the number of bars.', details: 'While in MAIN mode, use +/- to change the length of the current pattern, from 1 to 99 bars.' },
+            { category: 'Recording', title: 'Overdub', combo: 'PLAY -> RECORD + Pad(s)', description: 'Add notes to a playing sequence.', details: 'While the sequence is playing, hold RECORD and press pads to add new notes without erasing what\'s already there.' },
+            { category: 'Sequencing', title: 'Enter Step Sequencer', combo: 'STEP', description: 'Enter step sequencing mode.', details: 'This allows you to place notes precisely on a grid. The pads represent the steps in the sequence.' },
+            { category: 'Sequencing', title: 'Record to a Step', combo: 'STEP -> Pad', description: 'Add a sound to the selected step.', details: 'In step sequencer mode, each lit pad represents a step. Press a pad to add the currently selected sound to that step.' },
+            { category: 'Sequencing', title: 'Nudge Note (Free)', combo: 'Hold a step -> X/Y Knobs', description: 'Finely adjust note timing.', details: 'In STEP mode, press and hold a pad that contains a note. Use the X/Y knobs to shift its timing off the grid for a more human feel.' },
+            { category: 'Sequencing', title: 'Change Note Interval', combo: 'TIMING -> Pad (1-5)', description: 'Change the sequencer resolution.', details: 'Press TIMING and then one of the top pads to select 1/8, 1/8T, 1/16, 1/16T, or 1/32 notes for the step sequencer and note repeat.' },
+            
+            // Editing & Utility
+            { category: 'Editing', title: 'Erase Note (Live)', combo: 'ERASE + Pad', description: 'Deletes notes for a specific sound.', details: 'While the sequence is playing, hold ERASE and the pad for the sound you want to remove. All notes from that pad will be deleted from the pattern.' },
+            { category: 'Editing', title: 'Erase Fader Automation', combo: 'ERASE + FADER', description: 'Deletes all recorded fader movements.', details: 'Removes any fader automation for the currently selected group in the current pattern.' },
+            { category: 'Editing', title: 'Erase Pattern', combo: 'SHIFT + ERASE -> PAT -> ENTER', description: 'Deletes the current pattern.', details: 'Be careful! This erases all notes in the current pattern. The screen will show "PAT DEL".' },
+            { category: 'Editing', title: 'Erase Scene', combo: 'SHIFT + ERASE -> SCN -> ENTER', description: 'Deletes the current scene.', details: 'This removes the current scene from your project\'s arrangement.' },
+            { category: 'Editing', title: 'Undo', combo: 'SHIFT + STEP', description: 'Undoes the last action.', details: 'A lifesaver. It can undo a recording, an erase action, or other edits.' },
+            { category: 'Editing', title: 'Copy Pattern', combo: 'SHIFT + Pad (1-9)', description: 'Copies the current pattern.', details: 'Hold SHIFT and press a number pad to copy the active pattern into a temporary buffer.' },
+            { category: 'Editing', title: 'Paste Pattern', combo: 'SHIFT + Pad (1-9)', description: 'Pastes the copied pattern.', details: 'After copying, select a new pattern slot with +/- and then hold SHIFT and press a number pad to paste.' },
+
+            // Performance & FX
+            { category: 'Performance', title: 'Keys Mode', combo: 'KEYS', description: 'Play a sample chromatically.', details: 'Turns the 12 pads into a one-octave keyboard for the selected sound. Great for playing melodies and basslines.' },
+            { category: 'Performance', title: 'Change Octave (Keys Mode)', combo: 'KEYS -> +/-', description: 'Shift the octave in Keys mode.', details: 'While Keys mode is active, use the +/- buttons to shift the playable range up or down.' },
+            { category: 'Performance', title: 'Note Repeat', combo: 'TIMING + Pad', description: 'Repeats a sound at a set interval.', details: 'Hold TIMING and a pad to trigger the sound repeatedly. The repeat speed is determined by the selected Note Interval.' },
+            { category: 'Performance', title: 'Fader Parameter Select', combo: 'FADER + Pad (1-9)', description: 'Assign a parameter to the fader.', details: 'Hold FADER and press one of the numbered pads to assign its secondary function (e.g., Level, Pitch, FX Send) to the physical fader for real-time control.' },
+            { category: 'FX', title: 'Choose Master FX', combo: 'FX -> +/-', description: 'Select a master effect.', details: 'Press FX, then use +/- to cycle through Delay, Reverb, Distortion, Chorus, Filter, and Compressor. This effect is shared across all groups.' },
+            { category: 'FX', title: 'Adjust FX Send', combo: 'FX -> Fader', description: 'Control the FX amount for a group.', details: 'Select a group, then press FX and use the fader to control how much of that group\'s signal is sent to the master effect.' },
+            { category: 'FX', title: 'Punch-In FX', combo: 'Hold FX + Pad(s)', description: 'Perform with momentary effects.', details: 'This is a powerful performance feature. Hold the FX button and the 12 pads become momentary effects like stutter, filter sweeps, and bitcrush. They are also pressure-sensitive.' },
+            { category: 'FX', title: 'Master Output Compressor', combo: 'SHIFT + FX', description: 'Adjust the final compressor.', details: 'This affects the entire mix. Use the X knob for Drive and the Y knob for Speed to add punch and glue your track together.' },
+
+            // System & MIDI
+            { category: 'System', title: 'System Settings', combo: 'SHIFT + ERASE', description: 'Access the main system menu.', details: 'Use +/- to navigate settings for MIDI, Sync, Pads, and Sequencer behavior. You can also type the setting code directly.' },
+            { category: 'System', title: 'Enable Velocity Sensitivity', combo: 'SYSTEM -> 301 -> ENTER', description: 'Turns on pad velocity.', details: 'By default, pads are not velocity-sensitive. Use this setting (or code 301) to enable it for more expressive playing. 302 is for a lower sensitivity.' },
+            { category: 'System', title: 'Change Scale (Keys Mode)', combo: 'SYSTEM -> 311-319 -> ENTER', description: 'Set a musical scale.', details: 'Changes the notes available in Keys Mode from chromatic to scales like Minor, Major Pentatonic, Dorian, etc., making it easier to play in key.' },
+            { category: 'System', title: 'Factory Reset', combo: 'Hold SHIFT + ERASE on startup', description: 'WARNING: Deletes everything!', details: 'This is a destructive action that will erase all your projects, samples, and settings, returning the K.O. II to its out-of-the-box state. Use with extreme caution.' },
+        ];
+
+        const tipsGrid = document.getElementById('tips-grid');
+        const copiedToast = document.getElementById('copied-toast');
+        const modal = document.getElementById('tip-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalCombo = document.getElementById('modal-combo');
+        const modalDetails = document.getElementById('modal-details');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+
+        function renderTips(tips) {
+            tipsGrid.innerHTML = ''; // Clear existing tips
+            tips.forEach(tip => {
+                const card = document.createElement('div');
+                card.className = 'card rounded-lg p-5 flex flex-col justify-between';
+                
+                card.innerHTML = `
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">${tip.title}</h3>
+                        <p class="text-gray-400 mb-4 text-sm">${tip.description}</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-4">
+                        <p class="combo-text text-lg">${tip.combo}</p>
+                        <button class="copy-btn text-gray-300 rounded-full p-2 focus:outline-none" title="Copy Combo">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M4 1.5H3a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h1v-1z"/>
+                                <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                
+                tipsGrid.appendChild(card);
+
+                // Event listener for the card to open the modal
+                card.addEventListener('click', () => {
+                    openModal(tip);
+                });
+
+                // Event listener for the copy button
+                const copyButton = card.querySelector('.copy-btn');
+                copyButton.addEventListener('click', (e) => {
+                    e.stopPropagation(); // Prevent modal from opening
+                    const textToCopy = tip.combo;
+                    
+                    const textArea = document.createElement('textarea');
+                    textArea.value = textToCopy;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    try {
+                        document.execCommand('copy');
+                        showCopiedToast();
+                    } catch (err) {
+                        console.error('Fallback: Oops, unable to copy', err);
+                    }
+                    document.body.removeChild(textArea);
+                });
+            });
+        }
+
+        function openModal(tip) {
+            modalTitle.textContent = tip.title;
+            modalCombo.textContent = tip.combo;
+            modalDetails.innerHTML = tip.details.replace(/\n/g, '<br>'); // Replace newlines for HTML
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+        }
+
+        modalCloseBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        let toastTimeout;
+        function showCopiedToast() {
+            clearTimeout(toastTimeout);
+            copiedToast.classList.add('show');
+            toastTimeout = setTimeout(() => {
+                copiedToast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Initial render
+        renderTips(allTips);
+
+    </script>
+</body>
+</html>
